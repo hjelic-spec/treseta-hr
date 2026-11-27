@@ -2,7 +2,7 @@ import { PHASES, teamOf, getSeats, getNextSeat } from './constants.js';
 import { cardId, sortHand } from './card.js';
 import { deal } from './deck.js';
 import { getLegalPlays, determineTrickWinner, canSignal } from './rules.js';
-import { countHandScore, checkKapot } from './scoring.js';
+import { countHandScore, countTrickPoints, checkKapot } from './scoring.js';
 import { detectDeclarations, totalDeclarationPoints } from './declarations.js';
 import { createSignal } from './signals.js';
 import { createInitialState } from './game-state.js';
@@ -234,9 +234,20 @@ export class GameController {
       s.scores[0] += s.handScores[0];
       s.scores[1] += s.handScores[1];
 
+      const breakdown = [0, 1].map(t => {
+        let ponti = 0, bele = 0;
+        for (const cards of s.tricksWon[t]) {
+          const pts = countTrickPoints(cards, uManje);
+          ponti += pts.ponti;
+          bele += pts.terzi;
+        }
+        return { ponti, bele, ultima: t === lastTeam ? 1 : 0, tricks: s.trickCounts[t] };
+      });
+
       this.bus.emit('hand-ended', {
         handScores: [...s.handScores],
         totalScores: [...s.scores],
+        breakdown,
         kapotTeam,
         trickCounts: [...s.trickCounts],
         lastTrickWinner

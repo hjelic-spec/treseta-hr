@@ -46,6 +46,7 @@ export function analyzeHand(seat, hand, gameState, memory) {
 
 export function rateMove(card, seat, hand, gameState, memory) {
   const analyses = analyzeHand(seat, hand, gameState, memory);
+  if (analyses.length <= 1) return null;
   const played = analyses.find(a => a.card.suit === card.suit && a.card.rank === card.rank);
   if (!played) return null;
 

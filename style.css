@@ -191,8 +191,8 @@ html, body {
 }
 
 .player-zone.active-turn .player-label {
-  color: var(--gold);
-  text-shadow: 0 0 10px rgba(201,168,76,0.5);
+  color: #f3d77a;
+  box-shadow: 0 0 0 1px #f3d77a, 0 0 10px rgba(243,215,122,0.4);
 }
 
 .player-south {
@@ -221,11 +221,14 @@ html, body {
 }
 
 .player-label {
-  font-size: 0.85rem;
-  color: var(--text-dim);
+  font-size: 0.95rem;
+  color: var(--text);
+  background: rgba(0,0,0,0.55);
+  padding: 2px 10px;
+  border-radius: 10px;
   margin-bottom: 4px;
   white-space: nowrap;
-  transition: color 0.3s;
+  transition: color 0.3s, box-shadow 0.3s;
 }
 
 /* Hands */
@@ -315,10 +318,12 @@ html, body {
 }
 
 .played-card .played-label {
-  font-size: 0.7rem;
-  color: var(--gold);
-  margin-top: 2px;
-  text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+  font-size: 0.85rem;
+  color: var(--text);
+  background: rgba(0,0,0,0.55);
+  padding: 1px 8px;
+  border-radius: 8px;
+  margin-top: 3px;
   white-space: nowrap;
 }
 
@@ -473,6 +478,13 @@ html, body {
 
 .info-bar.visible {
   opacity: 1;
+}
+
+@media (min-width: 769px) {
+  .info-bar {
+    left: calc(50% + 170px);
+    transform: none;
+  }
 }
 
 /* Hamburger Menu */
@@ -718,16 +730,17 @@ html, body {
 .hint-panel {
   position: fixed;
   top: 60px;
-  left: 12px;
-  max-width: 320px;
+  left: 165px;
+  width: clamp(220px, calc(50vw - 340px), 320px);
   background: rgba(0,0,0,0.92);
   border: 1px solid var(--gold);
   border-radius: 10px;
-  padding: 14px;
+  padding: 10px 14px 12px;
   z-index: 20;
   display: none;
-  font-size: 0.85rem;
-  max-height: 70vh;
+  font-size: 0.9rem;
+  max-height: calc(100vh - 380px);
+  min-height: 0;
   overflow-y: auto;
 }
 
@@ -735,44 +748,67 @@ html, body {
   display: block;
 }
 
+.hint-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: 32px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
 .hint-title {
   color: var(--gold);
   font-weight: bold;
-  margin-bottom: 4px;
   font-size: 0.95rem;
 }
 
+.hint-toggle {
+  color: var(--gold);
+  font-size: 1rem;
+  padding: 0 4px;
+}
+
+.hint-panel.collapsed .hint-body {
+  display: none;
+}
+
 .hint-situation {
-  color: #aab;
-  font-size: 0.8rem;
-  margin-bottom: 8px;
+  color: #c8c8d4;
+  font-size: 0.85rem;
+  margin-bottom: 6px;
   font-style: italic;
 }
 
 .hint-card-name {
-  color: #fff;
+  color: #f3d77a;
   font-weight: bold;
   font-size: 1.05rem;
-  margin-bottom: 6px;
+  margin: 2px 0 6px;
 }
 
 .hint-reason {
-  color: #ccd;
+  color: #e2e2ea;
   line-height: 1.5;
-  margin-bottom: 10px;
-}
-
-.hint-others-title {
-  color: #889;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-bottom: 4px;
+  margin-bottom: 8px;
 }
 
 .hint-others {
-  border-top: 1px solid rgba(255,255,255,0.1);
+  border-top: 1px solid rgba(255,255,255,0.15);
   padding-top: 6px;
+}
+
+.hint-others summary {
+  color: #c8c8d4;
+  font-size: 0.85rem;
+  cursor: pointer;
+  min-height: 28px;
+  line-height: 28px;
 }
 
 .hint-other-card {
@@ -791,7 +827,7 @@ html, body {
 
 .hint-other-reason {
   width: 100%;
-  color: #889;
+  color: #b4b4c0;
   font-size: 0.75rem;
   line-height: 1.4;
   margin-top: 2px;
@@ -852,7 +888,24 @@ html, body {
 
 /* Card quality indicators */
 .card-q-best {
-  box-shadow: 0 0 8px 2px rgba(76,175,80,0.7) !important;
+  box-shadow: 0 0 0 3px #f3d77a, 0 0 14px 4px rgba(243,215,122,0.75) !important;
+}
+
+.card-q-best::after {
+  content: '★';
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  translate: -50% 0;
+  width: 26px;
+  height: 26px;
+  line-height: 26px;
+  text-align: center;
+  border-radius: 50%;
+  background: #f3d77a;
+  color: #3a2a00;
+  font-size: 15px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.5);
 }
 
 .card-q-good {
@@ -909,11 +962,56 @@ html, body {
   margin: 0.3em;
 }
 
+.hand-end-overlay .overlay-content {
+  background: rgba(10,22,40,0.96);
+  border: 1px solid rgba(201,168,76,0.5);
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+  max-width: calc(100vw - 24px);
+}
+
+.hand-breakdown {
+  margin: 0.4em auto 1em;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  color: var(--text);
+  min-width: 260px;
+}
+
+.hand-breakdown th,
+.hand-breakdown td {
+  padding: 5px 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+}
+
+.hand-breakdown th[scope="row"] {
+  text-align: left;
+  font-weight: normal;
+  color: #d8d0c0;
+}
+
+.hand-breakdown td,
+.hand-breakdown thead th {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.hand-breakdown thead th {
+  color: var(--gold);
+}
+
+.hand-breakdown tfoot th,
+.hand-breakdown tfoot td {
+  font-weight: bold;
+  color: #f3d77a;
+  border-bottom: none;
+}
+
 .overlay-dismiss {
-  font-size: 0.8rem;
-  color: var(--text-dim);
+  font-size: 0.875rem;
+  color: var(--text);
   margin-top: 1em;
-  opacity: 0.6;
+  opacity: 0.85;
 }
 
 .final-score {
@@ -945,7 +1043,17 @@ html, body {
   .signal-btn { padding: 5px 10px; font-size: 0.75rem; }
 
   .hint-btn { left: 108px; }
-  .hint-panel { top: 52px; max-width: 220px; }
+  .hint-panel {
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: 230px;
+    width: auto;
+    max-width: 520px;
+    margin: 0 auto;
+    max-height: 24vh;
+  }
+  .hint-open .info-bar { display: none; }
 
   .info-bar { bottom: 230px; font-size: 0.8rem; }
   .move-rating { bottom: 230px; }
@@ -973,7 +1081,8 @@ html, body {
   .five-players .player-southeast,
   .five-players .player-northeast { right: 5px; }
 
-  .player-label { font-size: 0.72rem; }
+  .player-label { font-size: 0.875rem; padding: 2px 8px; }
+  .played-card .played-label { font-size: 0.8rem; }
 
   .score-panel { top: 5px; right: 5px; padding: 4px 8px; }
   .score-team { font-size: 0.78rem; }
@@ -984,7 +1093,7 @@ html, body {
   .move-rating { bottom: 200px; max-width: 200px; font-size: 0.78rem; }
 
   .hint-btn { left: 94px; width: 36px; height: 36px; top: 8px; font-size: 0.95rem; }
-  .hint-panel { top: 48px; max-width: 200px; font-size: 0.78rem; }
+  .hint-panel { bottom: 200px; padding: 6px 12px 8px; font-size: 0.85rem; }
 
   .hamburger-btn { width: 36px; height: 36px; top: 8px; left: 8px; }
   .back-btn { left: 50px; top: 8px; width: 36px; height: 36px; font-size: 18px; padding: 0; }

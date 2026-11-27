@@ -25,6 +25,20 @@ export function getCardMetrics() {
   return { cardW: 140, cardH: 252, backSpacing: 36 };
 }
 
+// Widest fan whose outer card corners stay on screen and whose edge cards drop at most 40% of a card height.
+function fitFanAngle(n, radius, m) {
+  const available = document.documentElement.clientWidth - 16;
+  let angle = Math.min(n * 8, 80);
+  while (angle > 0) {
+    const half = (angle / 2) * Math.PI / 180;
+    const width = 2 * (radius * Math.sin(half) + (m.cardW / 2) * Math.cos(half));
+    const drop = radius * (1 - Math.cos(half));
+    if (width <= available && drop <= m.cardH * 0.4) break;
+    angle -= 1;
+  }
+  return angle;
+}
+
 export function renderHand(container, cards, faceUp = true, legalPlays = null, onCardClick = null, qualityMap = null) {
   container.innerHTML = '';
 
@@ -34,7 +48,7 @@ export function renderHand(container, cards, faceUp = true, legalPlays = null, o
   if (faceUp) {
     const n = cards.length;
     const fanRadius = m.cardW <= 84 ? 320 : m.cardW <= 100 ? 450 : 580;
-    const totalAngle = Math.min(n * 8, 80);
+    const totalAngle = fitFanAngle(n, fanRadius, m);
     const angleStep = n > 1 ? totalAngle / (n - 1) : 0;
     const startAngle = -totalAngle / 2;
 

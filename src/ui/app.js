@@ -1,5 +1,5 @@
 import { GameController } from '../core/game-controller.js';
-import { SEATS, SEATS_5, VARIANT_CONFIG } from '../core/constants.js';
+import { SEATS, SEATS_5, VARIANT_CONFIG, SUIT_DISPLAY } from '../core/constants.js';
 import { AIPlayer } from '../ai/ai-player.js';
 import { CardMemory } from '../ai/memory.js';
 import { analyzeHand, rateMove } from '../ai/advisor.js';
@@ -228,12 +228,13 @@ function startGame({ mode, variant }) {
   handHistory = [];
   document.getElementById('hint-btn').addEventListener('click', toggleSkola);
   document.getElementById('score-panel').addEventListener('click', showScoreHistory);
+  window.addEventListener('resize', onResize);
 
   wireEvents();
   game.startGame();
 }
 
-function placePlayedCard(cardEl, seat, area, startRect) {
+function placePlayedCard(cardEl, seat, area, startRect, animate = true) {
   const areaW = window.innerWidth;
   const areaH = window.innerHeight;
   const w = window.innerWidth;
@@ -257,6 +258,7 @@ function placePlayedCard(cardEl, seat, area, startRect) {
 
   cardEl.style.left = x + 'px';
   cardEl.style.top = y + 'px';
+  if (!animate) return;
 
   const areaRect = area.getBoundingClientRect();
   let startX, startY;
@@ -378,7 +380,7 @@ function wireEvents() {
   game.on('hand-ended', (data) => {
     handHistory.push({ handScores: data.handScores, totalScores: data.totalScores });
     updateScores(data.totalScores, game.state.config);
-    showHandEndOverlay(data.handScores, data.totalScores, data.kapotTeam, data.lastTrickWinner, game.state.config, data.kapotSeat);
+    showHandEndOverlay(data.handScores, data.totalScores, data.kapotTeam, data.lastTrickWinner, game.state.config, data.kapotSeat, data.breakdown);
   });
 
   game.on('game-ended', (data) => {
@@ -397,6 +399,27 @@ function wireEvents() {
     showInfo(MESSAGES.cheat, 3000);
     updateScores(game.state.scores, game.state.config);
   });
+}
+
+let resizeTimer = null;
+function onResize() {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if (currentScreen !== 'game' || !game || game.state.phase !== 'playing') return;
+    const area = document.getElementById('trick-area');
+    area.innerHTML = '';
+    for (const { seat, card } of game.state.currentTrick) {
+      const el = createPlayedCard(card, seat, getSeatName(seat, game.state.config));
+      area.appendChild(el);
+      placePlayedCard(el, seat, area, null, false);
+    }
+    renderAllHands();
+    if (game.state.currentSeat === 'south') {
+      renderSouthHand(game.getLegalPlaysForCurrentSeat());
+    } else {
+      renderHand(document.getElementById('hand-south'), game.state.hands.south, true);
+    }
+  }, 150);
 }
 
 function renderAllHands() {
@@ -420,11 +443,12 @@ function renderSouthHand(legalPlays = null) {
   const hand = state.hands.south;
 
   let qualityMap = null;
-  if (skolaEnabled && legalPlays && legalPlays.length > 1) {
-    const analyses = analyzeHand('south', hand, state, playerMemory);
+  if (skolaEnabled && legalPlays) {
     qualityMap = new Map();
-    for (const a of analyses) {
-      qualityMap.set(cardId(a.card), a.quality);
+    if (legalPlays.length > 1) {
+      for (const a of analyzeHand('south', hand, state, playerMemory)) {
+        qualityMap.set(cardId(a.card), a.quality);
+      }
     }
   }
 
@@ -522,18 +546,21 @@ function showHintPanel() {
   const isLeading = state.currentTrick.length === 0;
   const situation = isLeading
     ? 'Ti vodiš — biraš boju za ovaj štig.'
-    : `Vođena boja: ${state.ledSuit ? state.ledSuit.charAt(0).toUpperCase() + state.ledSuit.slice(1) : '?'}`;
+    : `Vođena boja: ${SUIT_DISPLAY[state.ledSuit] || '?'}`;
 
-  let html = `<div class="hint-title">💡 Savjet</div>`;
+  let html = `<button type="button" class="hint-header" aria-expanded="${!hintCollapsed}">
+    <span class="hint-title">? Savjet</span>
+    <span class="hint-toggle" aria-hidden="true">${hintCollapsed ? '▾' : '▴'}</span>
+  </button>`;
+  html += `<div class="hint-card-name">★ Odigraj: ${cardDisplayName(best.card)}</div>`;
+  html += `<div class="hint-body">`;
   html += `<div class="hint-situation">${situation}</div>`;
-  html += `<div class="hint-card-name">▶ Odigraj: ${cardDisplayName(best.card)}</div>`;
   html += `<div class="hint-reason">${best.reason}</div>`;
 
   if (analyses.length > 1) {
-    html += `<div class="hint-others-title">Ostale opcije:</div>`;
-    html += `<div class="hint-others">`;
-    for (let i = 1; i < Math.min(analyses.length, 4); i++) {
-      const a = analyses[i];
+    const others = analyses.slice(1, 4);
+    html += `<details class="hint-others"><summary>Ostale opcije (${others.length})</summary>`;
+    for (const a of others) {
       const ql = qualityLabels[a.quality] || a.quality;
       html += `<div class="hint-other-card hint-q-${a.quality}">
         <span>${cardDisplayName(a.card)}</span>
@@ -541,12 +568,21 @@ function showHintPanel() {
         <div class="hint-other-reason">${a.reason}</div>
       </div>`;
     }
-    html += `</div>`;
+    html += `</details>`;
   }
+  html += `</div>`;
 
   panel.innerHTML = html;
+  panel.classList.toggle('collapsed', hintCollapsed);
+  panel.querySelector('.hint-header').addEventListener('click', () => {
+    hintCollapsed = !hintCollapsed;
+    showHintPanel();
+  });
   panel.classList.add('visible');
+  document.getElementById('game-table')?.classList.add('hint-open');
 }
+
+let hintCollapsed = false;
 
 function hideHint() {
   const panel = document.getElementById('hint-panel');
@@ -554,6 +590,7 @@ function hideHint() {
     panel.classList.remove('visible');
     panel.innerHTML = '';
   }
+  document.getElementById('game-table')?.classList.remove('hint-open');
 }
 
 function showMoveRating(rating) {

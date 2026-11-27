@@ -1,6 +1,21 @@
 import { MESSAGES, getSeatName } from './locale.js';
 
-export function showHandEndOverlay(handScores, totalScores, kapotTeam, lastTrickWinner, config = null, kapotSeat = null) {
+function breakdownTable(b, handScores) {
+  const row = (label, a, c) => `<tr><th scope="row">${label}</th><td>${a}</td><td>${c}</td></tr>`;
+  const bele = x => `${x.bele} → ${Math.floor(x.bele / 3)}`;
+  return `<table class="hand-breakdown">
+    <thead><tr><th></th><th scope="col">Mi</th><th scope="col">Vi</th></tr></thead>
+    <tbody>
+      ${row('Asovi', b[0].ponti, b[1].ponti)}
+      ${row('Bele (3 = 1 ponat)', bele(b[0]), bele(b[1]))}
+      ${row('Zadnja ruka', b[0].ultima, b[1].ultima)}
+      ${row('Štihova', b[0].tricks, b[1].tricks)}
+    </tbody>
+    <tfoot>${row('Ponata', handScores[0], handScores[1])}</tfoot>
+  </table>`;
+}
+
+export function showHandEndOverlay(handScores, totalScores, kapotTeam, lastTrickWinner, config = null, kapotSeat = null, breakdown = null) {
   const overlay = document.createElement('div');
   overlay.className = 'overlay hand-end-overlay';
 
@@ -14,7 +29,8 @@ export function showHandEndOverlay(handScores, totalScores, kapotTeam, lastTrick
     scoreHtml = `
       ${kapotText}
       <h2>${MESSAGES.handScore(handScores[0], handScores[1])}</h2>
-      <p>${MESSAGES.score(totalScores[0], totalScores[1])}</p>
+      ${breakdown ? breakdownTable(breakdown, handScores) : ''}
+      <p>Ukupno u igri — ${MESSAGES.score(totalScores[0], totalScores[1])}</p>
     `;
   } else {
     const entries = Object.entries(handScores).sort((a, b) => a[1] - b[1]);
