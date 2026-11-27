@@ -179,7 +179,7 @@ function qEval(acc) {
   return (acc.p[0] + Math.floor(acc.t[0] / 3)) - (acc.p[1] + Math.floor(acc.t[1] / 3));
 }
 
-// --- U manje: greedy with full information ---
+// --- U manje: guaranteed kaput, otherwise greedy with full information ---
 
 const KAPUT_NODES = 500_000;
 
@@ -374,14 +374,6 @@ function isExposedAce(card, allHands, seat, myTeam) {
     }
   }
   return false;
-}
-
-function sortMoves(plays, isMax) {
-  return [...plays].sort((a, b) => {
-    const d = cVal(b) - cVal(a);
-    if (d !== 0) return isMax ? d : -d;
-    return isMax ? RANK_POWER[b.rank] - RANK_POWER[a.rank] : RANK_POWER[a.rank] - RANK_POWER[b.rank];
-  });
 }
 
 function sortFollowMoves(plays, trick, ledSuit, isMax) {

@@ -332,7 +332,8 @@ function wireEvents() {
       const signalContainer = document.getElementById('signals-south');
       hideSignalButtons(signalContainer);
 
-      setTimeout(() => doAITurn(data.seat, data.trickNumber), 600 + Math.random() * 400);
+      const g = game;
+      setTimeout(() => { if (game === g) doAITurn(data.seat, data.trickNumber); }, 600 + Math.random() * 400);
     }
   });
 
@@ -408,7 +409,9 @@ let resizeTimer = null;
 function onResize() {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
-    if (currentScreen !== 'game' || !game || game.state.phase !== 'playing') return;
+    if (currentScreen !== 'game' || !game) return;
+    const phase = game.state.phase;
+    if (phase !== 'playing' && phase !== 'trick_resolve') return;
     const area = document.getElementById('trick-area');
     area.innerHTML = '';
     for (const { seat, card } of game.state.currentTrick) {
@@ -417,7 +420,7 @@ function onResize() {
       placePlayedCard(el, seat, area, null, false);
     }
     renderAllHands();
-    if (game.state.currentSeat === 'south') {
+    if (phase === 'playing' && game.state.currentSeat === 'south') {
       renderSouthHand(game.getLegalPlaysForCurrentSeat());
     } else {
       renderHand(document.getElementById('hand-south'), game.state.hands.south, true);
@@ -510,7 +513,8 @@ function doAITurn(seat, trickNumber) {
     const signalType = state.config.teamPlay && trickNumber > 0 ? ai.decideSignal(hand, cardToPlay) : null;
     if (signalType) {
       game.makeSignal(seat, signalType);
-      setTimeout(() => game.playCard(seat, cardToPlay), 400);
+      const g = game;
+      setTimeout(() => { if (game === g) g.playCard(seat, cardToPlay); }, 400);
     } else {
       game.playCard(seat, cardToPlay);
     }

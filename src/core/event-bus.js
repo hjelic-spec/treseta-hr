@@ -15,6 +15,10 @@ export class EventBus {
     this._listeners[event] = list.filter(f => f !== fn);
   }
 
+  clear() {
+    this._listeners = {};
+  }
+
   emit(event, data) {
     const list = this._listeners[event];
     if (!list) return;

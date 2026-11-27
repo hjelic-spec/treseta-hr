@@ -1,5 +1,5 @@
 import { PHASES, teamOf, getSeats, getNextSeat } from './constants.js';
-import { cardId, sortHand } from './card.js';
+import { sortHand } from './card.js';
 import { deal } from './deck.js';
 import { getLegalPlays, determineTrickWinner, canSignal } from './rules.js';
 import { countHandScore, countTrickPoints, checkKapot } from './scoring.js';
@@ -13,8 +13,15 @@ export class GameController {
     this.bus = new EventBus();
     this.state = createInitialState(variant);
     this.playerTypes = {};
-    this._trickResolveTimer = null;
-    this._aiTimers = [];
+    this._timers = new Set();
+  }
+
+  _later(fn, ms) {
+    const id = setTimeout(() => {
+      this._timers.delete(id);
+      fn();
+    }, ms);
+    this._timers.add(id);
   }
 
   on(event, fn) {
@@ -178,7 +185,7 @@ export class GameController {
 
   _scheduleTrickResolve() {
     this.state.phase = PHASES.TRICK_RESOLVE;
-    this._trickResolveTimer = setTimeout(() => this._resolveTrick(), 800);
+    this._later(() => this._resolveTrick(), 800);
   }
 
   _resolveTrick() {
@@ -213,10 +220,7 @@ export class GameController {
     } else {
       s.currentSeat = winner;
       s.phase = PHASES.PLAYING;
-      this._aiTimers.push(setTimeout(() => {
-        this._aiTimers = [];
-        this._emitTurnChanged();
-      }, 800));
+      this._later(() => this._emitTurnChanged(), 800);
     }
   }
 
@@ -282,7 +286,7 @@ export class GameController {
     if (this._checkGameEnd()) return;
 
     s.dealerSeat = this._nextSeat(s.dealerSeat);
-    setTimeout(() => this._startNewHand(), 1500);
+    this._later(() => this._startNewHand(), 1500);
   }
 
   _checkGameEnd() {
@@ -329,7 +333,8 @@ export class GameController {
   }
 
   destroy() {
-    if (this._trickResolveTimer) clearTimeout(this._trickResolveTimer);
-    this._aiTimers.forEach(t => clearTimeout(t));
+    this._timers.forEach(id => clearTimeout(id));
+    this._timers.clear();
+    this.bus.clear();
   }
 }

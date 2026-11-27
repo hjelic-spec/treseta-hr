@@ -33,10 +33,18 @@ export function analyzeHand(seat, hand, gameState, memory) {
   const isLeading = currentTrick.length === 0;
   const analyses = [];
 
+  const uManje = gameState.config.uManje;
   for (const card of legalPlays) {
-    const result = isLeading
-      ? evaluateLead(card, seat, hand, legalPlays, memory, gameState)
-      : evaluateFollow(card, seat, hand, legalPlays, gameState, memory);
+    let result;
+    if (uManje) {
+      result = isLeading
+        ? evaluateLeadUManje(card, hand, memory)
+        : evaluateFollowUManje(card, gameState);
+    } else {
+      result = isLeading
+        ? evaluateLead(card, seat, hand, legalPlays, memory, gameState)
+        : evaluateFollow(card, seat, hand, legalPlays, gameState, memory);
+    }
     analyses.push({ card, ...result });
   }
 
@@ -230,6 +238,70 @@ function evaluateFollow(card, seat, hand, legalPlays, gameState, memory) {
   } else {
     score -= 15;
     reasons.push(`Nemaš tu boju, a ova karta ${pointDesc(card)} — pokloniš ponte protivniku`);
+  }
+
+  return finish(score, reasons, card);
+}
+
+// --- Dančarski horor: the goal is to collect as few ponte as possible ---
+
+function isAsBata(card) {
+  return card.rank === 1 && card.suit === 'bate';
+}
+
+// Ace of bate is worth 11 ponte in this variant; bele count a third of a ponat.
+function uManjeValue(card) {
+  return isAsBata(card) ? 33 : cardValue(card);
+}
+
+function uManjeDesc(card) {
+  return isAsBata(card) ? 'nosi 11 ponata' : pointDesc(card);
+}
+
+function evaluateLeadUManje(card, hand, memory) {
+  let score = 50;
+  const reasons = [];
+  const higherOut = memory.getRemainingInSuit(card.suit)
+    .filter(c => RANK_POWER[c.rank] > RANK_POWER[card.rank] && !hand.some(h => h.suit === c.suit && h.rank === c.rank)).length;
+
+  if (higherOut === 0) {
+    score -= 25;
+    reasons.push(`Najjača preostala karta ${inSuit(card.suit)} — sigurno uzimaš ruku i ponte`);
+  } else if (RANK_POWER[card.rank] <= 4) {
+    score += 15;
+    reasons.push('Niska karta — ruku će vjerojatno uzeti netko drugi');
+  }
+
+  const v = uManjeValue(card);
+  if (v > 0) {
+    score -= 5 + v;
+    reasons.push(`Ako ruka ostane tebi, nosiš i ovu kartu: ${cName(card)} ${uManjeDesc(card)}`);
+  }
+
+  return finish(score, reasons, card);
+}
+
+function evaluateFollowUManje(card, gameState) {
+  const { currentTrick, ledSuit } = gameState;
+  let score = 50;
+  const reasons = [];
+  const winner = findCurrentWinner(currentTrick, ledSuit);
+  const isLast = currentTrick.length === gameState.config.playerCount - 1;
+  const trickValue = currentTrick.reduce((n, e) => n + uManjeValue(e.card), 0);
+  const v = uManjeValue(card);
+  const beats = card.suit === ledSuit && RANK_POWER[card.rank] > RANK_POWER[winner.card.rank];
+
+  if (beats) {
+    score -= 15 + trickValue + v;
+    reasons.push(isLast
+      ? 'Uzimaš ruku sa svim pontima u njoj — cilj je skupiti što manje'
+      : 'Trenutno uzimaš ruku — netko te još može prebiti, ali riskiraš ponte');
+  } else {
+    score += 15 + v;
+    reasons.push(card.suit === ledSuit
+      ? `Slabija od ${cName(winner.card)} — ruka nije tvoja`
+      : 'Nemaš tu boju — ruka nije tvoja');
+    if (v > 0) reasons.push(`Riješi se ponata dok ruku nosi drugi: ${cName(card)} ${uManjeDesc(card)}`);
   }
 
   return finish(score, reasons, card);
