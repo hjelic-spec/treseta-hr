@@ -1067,7 +1067,8 @@ html, body {
   }
   .hint-open .info-bar { display: none; }
 
-  .info-bar { bottom: 230px; font-size: 0.8rem; }
+  /* Above the partner's played card, clear of the side players' labels. */
+  .info-bar { bottom: auto; top: calc(45% - 235px); font-size: 0.8rem; }
   .move-rating { bottom: 230px; }
 
   .score-panel { padding: 6px 10px; }
@@ -1101,7 +1102,7 @@ html, body {
   .score-individual { font-size: 0.72rem; gap: 6px; }
   .score-panel-individual { min-width: 80px; }
 
-  .info-bar { bottom: 200px; font-size: 0.75rem; padding: 5px 14px; }
+  .info-bar { top: calc(45% - 205px); bottom: auto; font-size: 0.75rem; padding: 5px 14px; }
   .move-rating { bottom: 200px; max-width: 200px; font-size: 0.78rem; }
 
   .hint-btn { left: 94px; width: 36px; height: 36px; top: 8px; font-size: 0.95rem; }
@@ -1121,7 +1122,7 @@ html, body {
 @media (max-height: 500px) {
   .hand-container { height: 150px; }
   .card img, .card svg { width: 76px; height: 136px; }
-  .info-bar { bottom: 100px; }
+  .info-bar { top: auto; bottom: 100px; }
   .player-north .hand-container { height: auto; }
   .score-panel { padding: 3px 6px; }
   .score-team { font-size: 0.72rem; line-height: 1.3; }
