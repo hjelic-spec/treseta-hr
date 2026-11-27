@@ -181,7 +181,75 @@ function qEval(acc) {
 
 // --- U manje: greedy with full information ---
 
+const KAPUT_NODES = 500_000;
+
+function findKaputMove(seat, allHands, gameState, legalPlays) {
+  const config = gameState.config;
+  const seats = getSeats(config);
+  if (seats.some(s => s !== seat && gameState.trickCounts[s] > 0)) return null;
+
+  const hands = cloneHands(allHands, config);
+  const trick = gameState.currentTrick.map(e => ({ seat: e.seat, card: e.card }));
+  const counter = { n: 0 };
+  const ordered = [...legalPlays].sort((a, b) => RANK_POWER[b.rank] - RANK_POWER[a.rank]);
+
+  for (const card of ordered) {
+    if (kaputAfter(hands, trick, gameState.ledSuit, seat, card, seat, config, counter)) return card;
+    if (counter.n > KAPUT_NODES) return null;
+  }
+  return null;
+}
+
+function kaputAfter(hands, trick, ledSuit, seat, card, target, config, counter) {
+  const idx = rmCard(hands[seat], card);
+  trick.push({ seat, card });
+  const led = trick.length === 1 ? card.suit : ledSuit;
+
+  let ok;
+  if (trick.length === config.playerCount) {
+    if (winnerOf(trick) !== target) {
+      ok = false;
+    } else if (hands[target].length === 0) {
+      ok = true;
+    } else {
+      const saved = trick.splice(0);
+      ok = canForceKaput(hands, trick, null, target, target, config, counter);
+      trick.push(...saved);
+    }
+  } else {
+    ok = canForceKaput(hands, trick, led, getNextSeat(seat, config), target, config, counter);
+  }
+
+  trick.pop();
+  hands[seat].splice(idx, 0, card);
+  return ok;
+}
+
+// True only when `target` takes every remaining trick against any defence; running out of budget counts as false.
+function canForceKaput(hands, trick, ledSuit, seat, target, config, counter) {
+  if (++counter.n > KAPUT_NODES) return false;
+  const legal = getLegalPlays(hands[seat], ledSuit);
+
+  if (seat === target) {
+    const moves = [...legal].sort((a, b) => RANK_POWER[b.rank] - RANK_POWER[a.rank]);
+    for (const card of moves) {
+      if (kaputAfter(hands, trick, ledSuit, seat, card, target, config, counter)) return true;
+      if (counter.n > KAPUT_NODES) return false;
+    }
+    return false;
+  }
+
+  const moves = [...legal].sort((a, b) => RANK_POWER[b.rank] - RANK_POWER[a.rank]);
+  for (const card of moves) {
+    if (!kaputAfter(hands, trick, ledSuit, seat, card, target, config, counter)) return false;
+  }
+  return true;
+}
+
 function chooseUManje(seat, allHands, gameState, legalPlays) {
+  const kaputCard = findKaputMove(seat, allHands, gameState, legalPlays);
+  if (kaputCard) return kaputCard;
+
   const config = gameState.config;
   const { currentTrick, ledSuit } = gameState;
 
