@@ -10,7 +10,7 @@ export function createLobby(onStart) {
         <img src="assets/cards/spade_1.png" class="fan-card" style="transform: rotate(20deg) translateY(5px);">
       </div>
       <h1 class="lobby-title">Treseta</h1>
-      <p class="lobby-subtitle">Kartaška igra iz Dubrovnika</p>
+      <p class="lobby-subtitle">Dubrovačka</p>
 
       <div class="lobby-section">
         <h3>Odaberi igru</h3>
