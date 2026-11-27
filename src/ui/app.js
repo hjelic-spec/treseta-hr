@@ -12,6 +12,7 @@ import { showHandEndOverlay, showGameEndOverlay, highlightCurrentPlayer } from '
 import { MESSAGES, getSeatName } from './locale.js';
 import { playCardSound, playTrickWonSound } from './audio.js';
 import { cardId, cardDisplayName } from '../core/card.js';
+import { plural } from '../core/grammar.js';
 
 let game = null;
 let aiPlayers = {};
@@ -111,42 +112,42 @@ function showPravila() {
       <h1 class="page-title">Pravila</h1>
 
       <div class="rule-section">
-        <h3>Karte</h3>
+        <h2>Karte</h2>
         <p>Igra se s talijanskim kartama Triestine (40 karata). Četiri boje: Kupe, Bate, Špade, Dinari. Rang po snazi: Trica, Duja, As, Kralj, Konj, Fanat, 7, 6, 5, 4.</p>
       </div>
 
       <div class="rule-section">
-        <h3>Igrači i timovi</h3>
+        <h2>Igrači i timovi</h2>
         <p>Četiri igrača u dva tima. Partneri sjede nasuprot: ja i partner protiv Lijevog i Desnog.</p>
       </div>
 
       <div class="rule-section">
-        <h3>Dijeljenje</h3>
+        <h2>Dijeljenje</h2>
         <p>Svaki igrač dobije 10 karata. Sljedeće dijeljenje dijeli igrač desno od prethodnog djelitelja.</p>
       </div>
 
       <div class="rule-section">
-        <h3>Tijek igre</h3>
+        <h2>Tijek igre</h2>
         <p>Igrač desno od djelitelja otvara. Svaki igrač baca jednu kartu. Mora se pratiti boja ako je moguće; tko nema boju, škartira (baca bilo koju kartu). Ruku odnosi najjača karta otvorene boje.</p>
       </div>
 
       <div class="rule-section">
-        <h3>Vrijednosti karata</h3>
+        <h2>Vrijednosti karata</h2>
         <p>As = 1 ponat. Trica, Duja, Kralj, Konj, Fanat = 1 bela (3 bele = 1 ponat). Karte 4–7 su lišo i ne nose ništa. Zadnja ruka (ultima) nosi 1 ponat. U jednom dijeljenju ima ukupno 11 ponata.</p>
       </div>
 
       <div class="rule-section">
-        <h3>Bodovanje</h3>
+        <h2>Bodovanje</h2>
         <p>Igra se do 41 ponat. Svake 3 bele su 1 ponat. Ako jedan tim odnese sve ruke u dijeljenju — to je <strong>kaput</strong> (11 ponata).</p>
       </div>
 
       <div class="rule-section">
-        <h3>Signali</h3>
+        <h2>Signali</h2>
         <p>Partneru se može signalizirati riječima: <strong>Tučem</strong> — ubij najjačom kartom te boje i vrati mi istu boju. <strong>Strišo</strong> — nemam više karata ove boje. Signali su vidljivi svima.</p>
       </div>
 
       <div class="rule-section">
-        <h3>Dančarski horor</h3>
+        <h2>Dančarski horor</h2>
         <p>Igra se u petero, svatko za sebe, s istim kartama. Svaki igrač dobije 8 karata. Cilj je skupiti <strong>što manje ponata</strong>. As bata vrijedi 11 ponata.</p>
         <p>Igra završava kad netko dođe do 101 ponat; pobjeđuje igrač s najmanje ponata.</p>
         <p><strong>Kaput:</strong> tko odnese sve ruke u dijeljenju, dobije 0 ponata, a svi ostali dobiju po 21 ponat.</p>
@@ -468,6 +469,8 @@ function renderBotHand(containerId, cards, vertical = false) {
   container.innerHTML = '';
   const m = getCardMetrics();
   const spacing = Math.round(m.backSpacing / 2);
+  container.setAttribute('role', 'img');
+  container.setAttribute('aria-label', `${cards.length} ${plural(cards.length, 'karta', 'karte', 'karata')}`);
   cards.forEach((_, i) => {
     const el = document.createElement('div');
     el.className = 'card';

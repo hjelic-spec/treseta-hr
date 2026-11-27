@@ -73,6 +73,11 @@ export function createTable(config = null) {
       <div class="move-rating" id="move-rating"></div>
     `;
   }
+  const heading = document.createElement('h1');
+  heading.className = 'sr-only';
+  heading.textContent = 'Treseta — stol za igru';
+  table.prepend(heading);
+
   return table;
 }
 

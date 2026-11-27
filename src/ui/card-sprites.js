@@ -1,12 +1,14 @@
+import { cardDisplayName } from '../core/card.js';
+
 const CARD_BASE_PATH = 'assets/cards';
 
 export function renderCardSVG(card, width = 140, height = 252) {
   const src = `${CARD_BASE_PATH}/${card.suit}_${card.rank}.png`;
-  return `<img src="${src}" width="${width}" height="${height}" alt="${card.suit} ${card.rank}" draggable="false" style="border-radius:4px;">`;
+  return `<img src="${src}" width="${width}" height="${height}" alt="${cardDisplayName(card)}" draggable="false" style="border-radius:4px;">`;
 }
 
 export function renderCardBack(width = 140, height = 252) {
-  return `<svg viewBox="0 0 70 126" width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+  return `<svg viewBox="0 0 70 126" width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
     <rect x="1" y="1" width="68" height="124" rx="4" fill="#1a4a8a" stroke="#0e3366" stroke-width="1.2"/>
     <rect x="4" y="4" width="62" height="118" rx="3" fill="none" stroke="#c9a84c" stroke-width="0.6" opacity="0.5"/>
     <rect x="6" y="6" width="58" height="114" rx="2" fill="#152d5a"/>
