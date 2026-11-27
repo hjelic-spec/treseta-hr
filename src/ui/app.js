@@ -249,7 +249,6 @@ function placePlayedCard(cardEl, seat, area, startRect, animate = true) {
   const w = window.innerWidth;
   const pw = w <= 480 ? 70 : w <= 768 ? 84 : 110;
   const ph = Math.round(pw * 1.8);
-  const labelH = 0;
   const cx = areaW / 2;
   const cy = areaH * 0.45;
   const gap = 6;
@@ -257,17 +256,17 @@ function placePlayedCard(cardEl, seat, area, startRect, animate = true) {
   let x, y;
   switch (seat) {
     case 'south':     x = cx - pw / 2;      y = cy + gap;                   break;
-    case 'north':     x = cx - pw / 2;      y = cy - ph - labelH - gap;     break;
+    case 'north':     x = cx - pw / 2;      y = cy - ph - gap;              break;
     case 'east':      x = cx + gap;          y = cy - ph / 2;               break;
     case 'west':      x = cx - pw - gap;     y = cy - ph / 2;               break;
     case 'southeast': x = cx + gap;          y = cy + gap;                   break;
-    case 'northeast': x = cx + gap;          y = cy - ph - labelH - gap;     break;
+    case 'northeast': x = cx + gap;          y = cy - ph - gap;              break;
     default:          x = cx - pw / 2;      y = cy - ph / 2;
   }
 
   cardEl.style.left = x + 'px';
   cardEl.style.top = y + 'px';
-  if (!animate) return;
+  if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   const areaRect = area.getBoundingClientRect();
   let startX, startY;

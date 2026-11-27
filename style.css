@@ -74,6 +74,12 @@
   --glow-highlight: 0 0 0 3px var(--color-gold-bright), 0 0 14px 4px color-mix(in srgb, var(--color-gold-bright) 75%, transparent);
   --card-outline: rgba(255,255,255,0.82);
   --card-outline-disabled: rgba(255,255,255,0.35);
+
+  /* Animacije */
+  --dur-fast: 0.2s;
+  --dur-base: 0.3s;
+  --dur-slow: 0.5s;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 
 /* Komponente */
@@ -93,7 +99,7 @@
   font-family: inherit;
   cursor: pointer;
   z-index: 1002;
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  transition: background var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast), translate var(--dur-fast);
 }
 
 .icon-btn:hover {
@@ -126,6 +132,38 @@
 .quality-good { --quality: var(--color-good); }
 .quality-ok { --quality: var(--color-ok); }
 .quality-bad { --quality: var(--color-bad); }
+
+/* Stanja */
+:focus-visible {
+  outline: 3px solid var(--color-gold-bright);
+  outline-offset: 2px;
+}
+
+.btn:active,
+.icon-btn:active,
+.signal-btn:active,
+.menu-item:active,
+.hint-header:active {
+  translate: 0 1px;
+}
+
+.btn:active {
+  filter: brightness(0.92);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
 
 html, body {
   height: 100%;
@@ -174,7 +212,7 @@ html, body {
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-played);
   margin: 0 -12px;
-  transition: transform 0.3s;
+  transition: transform var(--dur-base);
 }
 
 .lobby-title {
@@ -220,7 +258,7 @@ html, body {
   border: 2px solid transparent;
   border-radius: var(--radius-md);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background var(--dur-fast), border-color var(--dur-fast);
 }
 
 .radio-option:hover {
@@ -251,7 +289,7 @@ html, body {
   padding: 0.8em 1.5em;
   font-size: var(--fs-md);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background var(--dur-fast), filter var(--dur-fast), translate var(--dur-fast);
   font-family: inherit;
 }
 
@@ -298,7 +336,7 @@ html, body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  transition: box-shadow 0.3s;
+  transition: box-shadow var(--dur-base);
 }
 
 .player-zone.active-turn .player-label {
@@ -334,7 +372,7 @@ html, body {
 .player-label {
   font-size: var(--fs-md);
   margin-bottom: 4px;
-  transition: color 0.3s, box-shadow 0.3s;
+  transition: color var(--dur-base), box-shadow var(--dur-base);
 }
 
 /* Hands */
@@ -348,7 +386,7 @@ html, body {
 .card {
   position: absolute;
   cursor: default;
-  transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s, filter 0.2s;
+  transition: transform var(--dur-fast), translate var(--dur-fast), box-shadow var(--dur-fast), opacity var(--dur-fast), filter var(--dur-fast);
   border-radius: var(--radius-card);
 }
 
@@ -440,6 +478,7 @@ html, body {
 .played-card.trick-collect {
   opacity: 0;
   transform: scale(0.5) !important;
+  /* Must finish before clearTrickArea() empties the trick after 300 ms. */
   transition: opacity 0.25s ease-in, transform 0.25s ease-in;
 }
 
@@ -464,7 +503,7 @@ html, body {
   font-size: var(--fs-sm);
   cursor: pointer;
   font-family: inherit;
-  transition: all 0.2s;
+  transition: background var(--dur-fast), translate var(--dur-fast);
   white-space: nowrap;
 }
 
@@ -489,13 +528,13 @@ html, body {
   border-radius: var(--radius-pill);
   font-weight: bold;
   font-size: var(--fs-md);
-  animation: signal-pop 0.3s ease-out;
+  animation: signal-pop var(--dur-base) var(--ease-out);
   white-space: nowrap;
 }
 
 .signal-indicator.fade-out {
   opacity: 0;
-  transition: opacity 0.5s;
+  transition: opacity var(--dur-slow);
 }
 
 @keyframes signal-pop {
@@ -511,7 +550,7 @@ html, body {
   padding: 8px 14px;
   z-index: 15;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: border-color var(--dur-fast);
 }
 
 .score-panel:hover {
@@ -570,7 +609,7 @@ html, body {
   padding: 6px 18px;
   font-size: var(--fs-sm);
   opacity: 0;
-  transition: opacity 0.3s;
+  transition: opacity var(--dur-base);
   pointer-events: none;
   z-index: 15;
 }
@@ -606,7 +645,7 @@ html, body {
   height: 2px;
   background: var(--color-text-dim);
   border-radius: 1px;
-  transition: all 0.3s;
+  transition: transform var(--dur-base), opacity var(--dur-base), background var(--dur-base);
 }
 
 .hamburger-btn:hover span {
@@ -637,7 +676,7 @@ html, body {
   background: linear-gradient(180deg, var(--color-navy-800) 0%, var(--color-navy-950) 100%);
   border-right: 1px solid var(--border-gold);
   z-index: 1001;
-  transition: left 0.3s ease;
+  transition: left var(--dur-base) ease;
   padding-top: 70px;
 }
 
@@ -652,7 +691,7 @@ html, body {
   z-index: 1000;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.3s;
+  transition: opacity var(--dur-base);
 }
 
 .menu-backdrop.open {
@@ -674,7 +713,7 @@ html, body {
   padding: 14px 24px;
   text-align: left;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast), translate var(--dur-fast);
   border-left: 3px solid transparent;
 }
 
@@ -903,7 +942,7 @@ html, body {
 
 .move-rating.visible {
   display: block;
-  animation: fade-in-rating 0.3s ease-out;
+  animation: fade-in-rating var(--dur-base) var(--ease-out);
 }
 
 @keyframes fade-in-rating {
@@ -968,7 +1007,7 @@ html, body {
   align-items: center;
   z-index: 50;
   opacity: 0;
-  transition: opacity 0.3s;
+  transition: opacity var(--dur-base);
 }
 
 .overlay.visible {
@@ -1062,7 +1101,7 @@ html, body {
   color: var(--color-brand);
   font-weight: bold;
   margin-bottom: 0.5em;
-  animation: signal-pop 0.4s ease-out;
+  animation: signal-pop var(--dur-slow) var(--ease-out);
 }
 
 /* Responsive - Tablet */
@@ -1093,7 +1132,7 @@ html, body {
   .hint-open .info-bar { display: none; }
 
   .info-bar { bottom: 230px; font-size: var(--fs-sm); }
-  .move-rating { bottom: 230px; }
+  .move-rating { bottom: 272px; }
 
   .score-panel { padding: 6px 10px; }
   .score-individual { font-size: var(--fs-xs); }
@@ -1127,7 +1166,7 @@ html, body {
   .score-panel-individual { min-width: 80px; }
 
   .info-bar { bottom: 200px; font-size: var(--fs-xs); padding: 5px 14px; }
-  .move-rating { bottom: 200px; max-width: 200px; font-size: var(--fs-xs); }
+  .move-rating { bottom: 240px; max-width: 200px; font-size: var(--fs-xs); }
 
   .icon-btn { top: 8px; }
   .hamburger-btn { left: 8px; }
