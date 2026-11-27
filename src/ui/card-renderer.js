@@ -95,7 +95,7 @@ export function createPlayedCard(card, seat, seatLabel) {
   const ph = Math.round(pw * 1.8);
   const cardHtml = renderCardSVG(card, pw, ph);
   const label = document.createElement('div');
-  label.className = 'played-label';
+  label.className = 'played-label sr-only';
   label.textContent = seatLabel || seat;
 
   wrapper.innerHTML = cardHtml;

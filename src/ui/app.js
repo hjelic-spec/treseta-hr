@@ -249,7 +249,7 @@ function placePlayedCard(cardEl, seat, area, startRect, animate = true) {
   const w = window.innerWidth;
   const pw = w <= 480 ? 70 : w <= 768 ? 84 : 110;
   const ph = Math.round(pw * 1.8);
-  const labelH = 18;
+  const labelH = 0;
   const cx = areaW / 2;
   const cy = areaH * 0.45;
   const gap = 6;

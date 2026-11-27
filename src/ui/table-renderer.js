@@ -11,7 +11,7 @@ export function createTable(config = null) {
     table.innerHTML = `
       <div class="table-felt">
         <div class="player-zone player-south">
-          <div class="player-label" id="label-south"></div>
+          <div class="player-label sr-only" id="label-south"></div>
           <div class="hand-container" id="hand-south"></div>
           <div class="signal-buttons" id="signals-south"></div>
         </div>
@@ -44,7 +44,7 @@ export function createTable(config = null) {
     table.innerHTML = `
       <div class="table-felt">
         <div class="player-zone player-south">
-          <div class="player-label" id="label-south"></div>
+          <div class="player-label sr-only" id="label-south"></div>
           <div class="hand-container" id="hand-south"></div>
           <div class="signal-buttons" id="signals-south"></div>
         </div>
