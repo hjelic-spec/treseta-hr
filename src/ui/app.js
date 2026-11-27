@@ -72,7 +72,7 @@ function navigateTo(screen) {
   if (!show) return;
 
   if (game && game.state.phase !== 'game_end') {
-    showConfirmDialog('Napustiti igru?', 'Igra je u tijeku. Želiš li se vratiti u izbornik?', show);
+    showConfirmDialog('Napustiti igru?', 'Ova partija se neće spremiti.', show, 'Napusti', 'Igraj dalje');
   } else {
     show();
   }
@@ -117,32 +117,39 @@ function showPravila() {
 
       <div class="rule-section">
         <h3>Igrači i timovi</h3>
-        <p>Četiri igrača u dva tima. Partneri sjede nasuprot (Ja + Partner vs. Lijevo + Desno).</p>
+        <p>Četiri igrača u dva tima. Partneri sjede nasuprot: ja i partner protiv Lijevog i Desnog.</p>
       </div>
 
       <div class="rule-section">
         <h3>Dijeljenje</h3>
-        <p>Svaki igrač dobije 10 karata. Dijeli igrač desno od prethodnog djelitelja.</p>
+        <p>Svaki igrač dobije 10 karata. Sljedeće dijeljenje dijeli igrač desno od prethodnog djelitelja.</p>
       </div>
 
       <div class="rule-section">
         <h3>Tijek igre</h3>
-        <p>Igrač desno od djelitelja otvara. Svaki igrač baca jednu kartu. Mora se pratiti boja ako je moguće. Ruku odnosi najjača karta otvorene boje.</p>
+        <p>Igrač desno od djelitelja otvara. Svaki igrač baca jednu kartu. Mora se pratiti boja ako je moguće; tko nema boju, škartira (baca bilo koju kartu). Ruku odnosi najjača karta otvorene boje.</p>
       </div>
 
       <div class="rule-section">
         <h3>Vrijednosti karata</h3>
-        <p>As = 1 ponat. Trica, Duja, Kralj, Konj, Fanat = 1 bela (3 bele = 1 ponat). Karte 4-7 su lišo (0 bodova). Zadnja ruka (ultima) nosi 1 ponat.</p>
+        <p>As = 1 ponat. Trica, Duja, Kralj, Konj, Fanat = 1 bela (3 bele = 1 ponat). Karte 4–7 su lišo i ne nose ništa. Zadnja ruka (ultima) nosi 1 ponat. U jednom dijeljenju ima ukupno 11 ponata.</p>
       </div>
 
       <div class="rule-section">
         <h3>Bodovanje</h3>
-        <p>Igra se do 41 ponat. Svake 3 bele su 1 ponat. Ako jedan tim osvoji sve ruke — to je <strong>kaput</strong> (11 ponata).</p>
+        <p>Igra se do 41 ponat. Svake 3 bele su 1 ponat. Ako jedan tim odnese sve ruke u dijeljenju — to je <strong>kaput</strong> (11 ponata).</p>
       </div>
 
       <div class="rule-section">
         <h3>Signali</h3>
-        <p>Partneru se može signalizirati riječima: <strong>Tučem</strong> — ubij najjačom kartom te boje i vrati mi istu boju. <strong>Strišo</strong> — imam još niskih karata ove boje. Signali su vidljivi svima.</p>
+        <p>Partneru se može signalizirati riječima: <strong>Tučem</strong> — ubij najjačom kartom te boje i vrati mi istu boju. <strong>Strišo</strong> — nemam više karata ove boje. Signali su vidljivi svima.</p>
+      </div>
+
+      <div class="rule-section">
+        <h3>Dančarski horor</h3>
+        <p>Igra se u petero, svatko za sebe, s istim kartama. Svaki igrač dobije 8 karata. Cilj je skupiti <strong>što manje ponata</strong>. As bata vrijedi 11 ponata.</p>
+        <p>Igra završava kad netko dođe do 101 ponat; pobjeđuje igrač s najmanje ponata.</p>
+        <p><strong>Kaput:</strong> tko odnese sve ruke u dijeljenju, dobije 0 ponata, a svi ostali dobiju po 21 ponat.</p>
       </div>
     </div>
   `;
@@ -171,7 +178,7 @@ function showAbout() {
   root.appendChild(page);
 }
 
-function showConfirmDialog(title, message, onConfirm) {
+function showConfirmDialog(title, message, onConfirm, yesLabel, noLabel) {
   const overlay = document.createElement('div');
   overlay.className = 'overlay confirm-overlay';
   overlay.innerHTML = `
@@ -179,8 +186,8 @@ function showConfirmDialog(title, message, onConfirm) {
       <h2>${title}</h2>
       <p>${message}</p>
       <div class="confirm-buttons">
-        <button class="btn btn-primary" id="confirm-yes">Da</button>
-        <button class="btn btn-secondary" id="confirm-no">Ne</button>
+        <button class="btn btn-primary" id="confirm-yes">${yesLabel}</button>
+        <button class="btn btn-secondary" id="confirm-no">${noLabel}</button>
       </div>
     </div>
   `;
@@ -394,11 +401,6 @@ function wireEvents() {
       }
     });
   });
-
-  game.on('cheat-detected', (data) => {
-    showInfo(MESSAGES.cheat, 3000);
-    updateScores(game.state.scores, game.state.config);
-  });
 }
 
 let resizeTimer = null;
@@ -541,11 +543,11 @@ function showHintPanel() {
   const panel = document.getElementById('hint-panel');
   if (!panel) return;
 
-  const qualityLabels = { best: 'Najbolji', good: 'Dobar', ok: 'OK', bad: 'Loš' };
+  const qualityLabels = { best: 'Najbolji', good: 'Dobar', ok: 'Prihvatljiv', bad: 'Loš' };
 
   const isLeading = state.currentTrick.length === 0;
   const situation = isLeading
-    ? 'Ti vodiš — biraš boju za ovaj štig.'
+    ? 'Ti vodiš — biraš boju za ovu ruku.'
     : `Vođena boja: ${SUIT_DISPLAY[state.ledSuit] || '?'}`;
 
   let html = `<button type="button" class="hint-header" aria-expanded="${!hintCollapsed}">
@@ -653,7 +655,7 @@ function showScoreHistory() {
   overlay.className = 'overlay score-history-overlay';
   overlay.innerHTML = `
     <div class="overlay-content score-history">
-      <h2>Rezultati po rukama</h2>
+      <h2>Rezultati po dijeljenjima</h2>
       <table class="sh-table">${rows}</table>
     </div>
   `;

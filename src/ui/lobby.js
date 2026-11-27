@@ -10,10 +10,10 @@ export function createLobby(onStart) {
         <img src="assets/cards/spade_1.png" class="fan-card" style="transform: rotate(20deg) translateY(5px);">
       </div>
       <h1 class="lobby-title">Treseta</h1>
-      <p class="lobby-subtitle">Igra na karata</p>
+      <p class="lobby-subtitle">Kartaška igra iz Dubrovnika</p>
 
       <div class="lobby-section">
-        <h3>Pravila</h3>
+        <h3>Odaberi igru</h3>
         <div class="radio-group" id="variant-select">
           <label class="radio-option selected">
             <input type="radio" name="variant" value="dubrovnik" checked>

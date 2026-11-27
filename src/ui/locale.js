@@ -1,3 +1,5 @@
+import { plural } from '../core/grammar.js';
+
 export const SEAT_NAMES = {
   south: 'Ja',
   east: 'Desno',
@@ -17,22 +19,18 @@ export function getSeatName(seat, config) {
   return SEAT_NAMES[seat] || seat;
 }
 
+export const ponti = (n) => `${n} ${plural(n, 'ponat', 'ponta', 'ponata')}`;
+
 export const MESSAGES = {
   yourTurn: 'Tvoj potez',
-  dealing: 'Dijeljenje...',
+  dealing: 'Dijelim karte…',
   gameOver: 'Kraj igre!',
   weWin: 'Mi smo pobijedili!',
   theyWin: 'Oni su pobijedili!',
   kapot: 'KAPUT!',
-  newHand: 'Nova ruka',
-  cheat: 'Varanje! +11 ponata kazne',
-  lastTrick: 'Ultima! +1 ponat',
+  newHand: 'Novo dijeljenje',
   trickWon: (name) => `${name} uzima ruku`,
   score: (mi, vi) => `Mi: ${mi} | Vi: ${vi}`,
-  handScore: (mi, vi) => `Ova ruka: Mi ${mi} - Vi ${vi} ponata`,
-  playTo: (n) => `Igra se do ${n} ponata`,
-  declarations: 'Zvanja',
-  napolitana: (suit) => `Napolitana u ${suit}`,
-  threeOfKind: (rank) => `Tri ${rank}`,
-  fourOfKind: (rank) => `Četiri ${rank}`
+  handScore: (mi, vi) => `Ovo dijeljenje: Mi ${ponti(mi)} – Vi ${ponti(vi)}`,
+  playTo: (n) => `Igra se do ${ponti(n)}`
 };

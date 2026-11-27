@@ -1,4 +1,4 @@
-import { MESSAGES, getSeatName } from './locale.js';
+import { MESSAGES, getSeatName, ponti } from './locale.js';
 
 function breakdownTable(b, handScores) {
   const row = (label, a, c) => `<tr><th scope="row">${label}</th><td>${a}</td><td>${c}</td></tr>`;
@@ -9,7 +9,7 @@ function breakdownTable(b, handScores) {
       ${row('Asovi', b[0].ponti, b[1].ponti)}
       ${row('Bele (3 = 1 ponat)', bele(b[0]), bele(b[1]))}
       ${row('Zadnja ruka', b[0].ultima, b[1].ultima)}
-      ${row('Štihova', b[0].tricks, b[1].tricks)}
+      ${row('Odnesene ruke', b[0].tricks, b[1].tricks)}
     </tbody>
     <tfoot>${row('Ponata', handScores[0], handScores[1])}</tfoot>
   </table>`;
@@ -35,11 +35,11 @@ export function showHandEndOverlay(handScores, totalScores, kapotTeam, lastTrick
   } else {
     const entries = Object.entries(handScores).sort((a, b) => a[1] - b[1]);
     const kapotSeatText = kapotSeat
-      ? `<div class="kapot-banner">${MESSAGES.kapot}</div><p>${getSeatName(kapotSeat, config)} je odnio sve ruke — 0 ponata, ostali dobivaju kaput.</p>`
+      ? `<div class="kapot-banner">${MESSAGES.kapot}</div><p>Kaput: ${getSeatName(kapotSeat, config)} — 0 ponata, ostali po ${ponti(Math.max(...Object.values(handScores)))}.</p>`
       : '';
     scoreHtml = `
       ${kapotSeatText}
-      <h2>Rezultat ruke</h2>
+      <h2>Rezultat dijeljenja</h2>
       <div class="individual-scores">
         ${entries.map(([seat, pts]) => {
           const name = getSeatName(seat, config);
@@ -50,7 +50,7 @@ export function showHandEndOverlay(handScores, totalScores, kapotTeam, lastTrick
     `;
   }
 
-  scoreHtml += `<p class="overlay-dismiss">Klikni za nastavak</p>`;
+  scoreHtml += `<p class="overlay-dismiss">Dodirni za nastavak</p>`;
   overlay.innerHTML = `<div class="overlay-content">${scoreHtml}</div>`;
 
   document.getElementById('game-table').appendChild(overlay);
@@ -78,7 +78,7 @@ export function showGameEndOverlay(data, onPlayAgain) {
   } else {
     const winnerName = getSeatName(data.winnerSeat, data.config);
     const isMe = data.winnerSeat === 'south';
-    const msg = isMe ? 'Pobijedio si!' : `${winnerName} je pobijedio!`;
+    const msg = isMe ? 'Pobjeda!' : `Pobjednik: ${winnerName}`;
     const entries = Object.entries(data.finalScores).sort((a, b) => a[1] - b[1]);
 
     contentHtml = `
@@ -97,8 +97,8 @@ export function showGameEndOverlay(data, onPlayAgain) {
   overlay.innerHTML = `
     <div class="overlay-content">
       ${contentHtml}
-      <button class="btn btn-primary" id="btn-play-again">Igraj ponovo</button>
-      <button class="btn btn-secondary" id="btn-back-lobby">Novi izbor</button>
+      <button class="btn btn-primary" id="btn-play-again">Nova igra</button>
+      <button class="btn btn-secondary" id="btn-back-lobby">Promijeni igru</button>
     </div>
   `;
 
