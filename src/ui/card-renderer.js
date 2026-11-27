@@ -58,7 +58,7 @@ export function renderHand(container, cards, faceUp = true, legalPlays = null, o
       if (!isLegal && qualityMap) el.classList.add('card-disabled');
       if (qualityMap && isLegal) {
         const q = qualityMap.get(cardId(card));
-        if (q) el.classList.add(`card-q-${q}`);
+        if (q) el.classList.add(`quality-${q}`);
       }
       if (onCardClick && isLegal) {
         el.addEventListener('click', () => onCardClick(card));

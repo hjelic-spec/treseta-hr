@@ -568,7 +568,7 @@ function showHintPanel() {
     html += `<details class="hint-others"><summary>Ostale opcije (${others.length})</summary>`;
     for (const a of others) {
       const ql = qualityLabels[a.quality] || a.quality;
-      html += `<div class="hint-other-card hint-q-${a.quality}">
+      html += `<div class="hint-other-card quality-${a.quality}">
         <span>${cardDisplayName(a.card)}</span>
         <span class="hint-quality">${ql}</span>
         <div class="hint-other-reason">${a.reason}</div>
@@ -606,7 +606,7 @@ function showMoveRating(rating) {
   const labels = { best: 'Odličan potez!', good: 'Dobar potez', ok: 'Prosječan potez', bad: 'Loš potez' };
   const label = labels[rating.quality] || '';
 
-  let html = `<div class="rating-label rating-${rating.quality}">${label}</div>`;
+  let html = `<div class="rating-label quality-${rating.quality}">${label}</div>`;
   if (!rating.wasBest) {
     html += `<div class="rating-better">Bolje: ${cardDisplayName(rating.bestCard)}</div>`;
     html += `<div class="rating-why">${rating.bestReason}</div>`;

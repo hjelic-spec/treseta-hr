@@ -11,66 +11,66 @@ export function createTable(config = null) {
     table.innerHTML = `
       <div class="table-felt">
         <div class="player-zone player-south">
-          <div class="player-label sr-only" id="label-south"></div>
+          <div class="pill player-label sr-only" id="label-south"></div>
           <div class="hand-container" id="hand-south"></div>
           <div class="signal-buttons" id="signals-south"></div>
         </div>
         <div class="player-zone player-north">
-          <div class="player-label" id="label-north"></div>
+          <div class="pill player-label" id="label-north"></div>
           <div class="hand-container" id="hand-north"></div>
         </div>
         <div class="player-zone player-southeast">
-          <div class="player-label" id="label-southeast"></div>
+          <div class="pill player-label" id="label-southeast"></div>
           <div class="hand-container" id="hand-southeast"></div>
         </div>
         <div class="player-zone player-northeast">
-          <div class="player-label" id="label-northeast"></div>
+          <div class="pill player-label" id="label-northeast"></div>
           <div class="hand-container" id="hand-northeast"></div>
         </div>
         <div class="player-zone player-west">
-          <div class="player-label" id="label-west"></div>
+          <div class="pill player-label" id="label-west"></div>
           <div class="hand-container" id="hand-west"></div>
         </div>
         <div class="trick-area" id="trick-area"></div>
         <div class="signal-display" id="signal-display"></div>
       </div>
-      <div class="score-panel score-panel-individual" id="score-panel"></div>
-      <div class="info-bar" id="info-bar"></div>
-      <button class="hint-btn" id="hint-btn" title="Škola - savjeti za igru">?</button>
-      <div class="hint-panel" id="hint-panel"></div>
-      <div class="move-rating" id="move-rating"></div>
+      <div class="panel score-panel score-panel-individual" id="score-panel"></div>
+      <div class="pill info-bar" id="info-bar"></div>
+      <button class="icon-btn hint-btn" id="hint-btn" title="Škola - savjeti za igru">?</button>
+      <div class="panel panel-accent hint-panel" id="hint-panel"></div>
+      <div class="panel move-rating" id="move-rating"></div>
     `;
   } else {
     table.innerHTML = `
       <div class="table-felt">
         <div class="player-zone player-south">
-          <div class="player-label sr-only" id="label-south"></div>
+          <div class="pill player-label sr-only" id="label-south"></div>
           <div class="hand-container" id="hand-south"></div>
           <div class="signal-buttons" id="signals-south"></div>
         </div>
         <div class="player-zone player-north">
-          <div class="player-label" id="label-north"></div>
+          <div class="pill player-label" id="label-north"></div>
           <div class="hand-container" id="hand-north"></div>
         </div>
         <div class="player-zone player-east">
-          <div class="player-label" id="label-east"></div>
+          <div class="pill player-label" id="label-east"></div>
           <div class="hand-container" id="hand-east"></div>
         </div>
         <div class="player-zone player-west">
-          <div class="player-label" id="label-west"></div>
+          <div class="pill player-label" id="label-west"></div>
           <div class="hand-container" id="hand-west"></div>
         </div>
         <div class="trick-area" id="trick-area"></div>
         <div class="signal-display" id="signal-display"></div>
       </div>
-      <div class="score-panel" id="score-panel">
+      <div class="panel score-panel" id="score-panel">
         <div class="score-team">Mi: <span id="score-0">0</span></div>
         <div class="score-team">Vi: <span id="score-1">0</span></div>
       </div>
-      <div class="info-bar" id="info-bar"></div>
-      <button class="hint-btn" id="hint-btn" title="Škola - savjeti za igru">?</button>
-      <div class="hint-panel" id="hint-panel"></div>
-      <div class="move-rating" id="move-rating"></div>
+      <div class="pill info-bar" id="info-bar"></div>
+      <button class="icon-btn hint-btn" id="hint-btn" title="Škola - savjeti za igru">?</button>
+      <div class="panel panel-accent hint-panel" id="hint-panel"></div>
+      <div class="panel move-rating" id="move-rating"></div>
     `;
   }
   const heading = document.createElement('h1');

@@ -56,7 +56,76 @@
   --fs-2xl: 2rem;
   --fs-3xl: 2.5rem;
   --fs-4xl: 3.5rem;
+
+  /* Zaobljenja */
+  --radius-card: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+
+  /* Sjene */
+  --shadow-card: 1px 2px 6px rgba(0,0,0,0.45);
+  --shadow-played: 2px 3px 10px var(--color-card-shadow);
+  --shadow-raised: 0 4px 12px rgba(0,0,0,0.5), 0 0 8px color-mix(in srgb, var(--color-gold) 30%, transparent);
+  --shadow-panel: 0 4px 16px rgba(0,0,0,0.4);
+  --shadow-dialog: 0 8px 30px rgba(0,0,0,0.6);
+  --shadow-text: 2px 2px 8px rgba(0,0,0,0.5);
+  --glow-active: 0 0 0 1px var(--color-gold-bright), 0 0 10px color-mix(in srgb, var(--color-gold-bright) 40%, transparent);
+  --glow-highlight: 0 0 0 3px var(--color-gold-bright), 0 0 14px 4px color-mix(in srgb, var(--color-gold-bright) 75%, transparent);
+  --card-outline: rgba(255,255,255,0.82);
+  --card-outline-disabled: rgba(255,255,255,0.35);
 }
+
+/* Komponente */
+.icon-btn {
+  position: fixed;
+  top: 12px;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: var(--surface-pill);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-md);
+  color: var(--color-text-dim);
+  font-family: inherit;
+  cursor: pointer;
+  z-index: 1002;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.icon-btn:hover {
+  background: var(--surface-pill-hover);
+  color: var(--color-text);
+}
+
+.panel {
+  background: var(--surface-panel);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-panel);
+  color: var(--color-text);
+}
+
+.panel-accent {
+  border-color: var(--color-gold);
+}
+
+.pill {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-pill);
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.quality-best { --quality: var(--color-best); }
+.quality-good { --quality: var(--color-good); }
+.quality-ok { --quality: var(--color-ok); }
+.quality-bad { --quality: var(--color-bad); }
 
 html, body {
   height: 100%;
@@ -102,8 +171,8 @@ html, body {
 .fan-card {
   width: 122px;
   height: 220px;
-  border-radius: 6px;
-  box-shadow: 2px 3px 10px rgba(0,0,0,0.5);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-played);
   margin: 0 -12px;
   transition: transform 0.3s;
 }
@@ -112,7 +181,7 @@ html, body {
   font-size: var(--fs-4xl);
   font-family: var(--font-display);
   color: var(--color-gold);
-  text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
+  text-shadow: var(--shadow-text);
   margin-bottom: 0.2em;
 }
 
@@ -149,7 +218,7 @@ html, body {
   padding: 0.8em 1em;
   background: var(--surface-subtle);
   border: 2px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   transition: all 0.2s;
 }
@@ -178,7 +247,7 @@ html, body {
 
 .btn {
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   padding: 0.8em 1.5em;
   font-size: var(--fs-md);
   cursor: pointer;
@@ -234,7 +303,7 @@ html, body {
 
 .player-zone.active-turn .player-label {
   color: var(--color-gold-bright);
-  box-shadow: 0 0 0 1px var(--color-gold-bright), 0 0 10px rgba(243,215,122,0.4);
+  box-shadow: var(--glow-active);
 }
 
 .player-south {
@@ -264,12 +333,7 @@ html, body {
 
 .player-label {
   font-size: var(--fs-md);
-  color: var(--color-text);
-  background: var(--surface-pill);
-  padding: 2px 10px;
-  border-radius: 10px;
   margin-bottom: 4px;
-  white-space: nowrap;
   transition: color 0.3s, box-shadow 0.3s;
 }
 
@@ -285,22 +349,22 @@ html, body {
   position: absolute;
   cursor: default;
   transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s, filter 0.2s;
-  border-radius: 6px;
+  border-radius: var(--radius-card);
 }
 
 .card img {
   display: block;
-  outline: 2px solid rgba(255,255,255,0.82);
+  outline: 2px solid var(--card-outline);
   outline-offset: -2px;
-  border-radius: 6px;
-  box-shadow: 1px 2px 6px rgba(0,0,0,0.45);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
   image-rendering: auto;
 }
 
 .card svg {
   display: block;
-  border-radius: 6px;
-  box-shadow: 1px 2px 6px rgba(0,0,0,0.4);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
 }
 
 .card-clickable {
@@ -314,8 +378,8 @@ html, body {
 }
 
 .card-clickable:hover img {
-  outline-color: rgba(255,255,255,1);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.5), 0 0 8px rgba(201,168,76,0.3);
+  outline-color: #fff;
+  box-shadow: var(--shadow-raised);
 }
 
 .card-disabled {
@@ -324,7 +388,7 @@ html, body {
 }
 
 .card-disabled img {
-  outline-color: rgba(255,255,255,0.35);
+  outline-color: var(--card-outline-disabled);
   box-shadow: none;
 }
 
@@ -348,15 +412,15 @@ html, body {
 }
 
 .played-card img {
-  outline: 2px solid rgba(255,255,255,0.82);
+  outline: 2px solid var(--card-outline);
   outline-offset: -2px;
-  border-radius: 5px;
-  box-shadow: 2px 3px 10px var(--color-card-shadow);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-played);
 }
 
 .played-card svg {
-  border-radius: 5px;
-  box-shadow: 2px 3px 10px var(--color-card-shadow);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-played);
 }
 
 .played-card .played-label {
@@ -364,7 +428,7 @@ html, body {
   color: var(--color-text);
   background: var(--surface-pill);
   padding: 1px 8px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   margin-top: 3px;
   white-space: nowrap;
 }
@@ -396,7 +460,7 @@ html, body {
   border: 1px solid var(--color-gold);
   background: var(--gold-tint);
   color: var(--color-gold);
-  border-radius: 20px;
+  border-radius: var(--radius-pill);
   font-size: var(--fs-sm);
   cursor: pointer;
   font-family: inherit;
@@ -422,7 +486,7 @@ html, body {
   background: var(--color-gold);
   color: var(--color-on-gold);
   padding: 8px 20px;
-  border-radius: 20px;
+  border-radius: var(--radius-pill);
   font-weight: bold;
   font-size: var(--fs-md);
   animation: signal-pop 0.3s ease-out;
@@ -444,9 +508,6 @@ html, body {
   position: absolute;
   top: 10px;
   right: 10px;
-  background: var(--surface-pill);
-  border: 1px solid var(--border-gold);
-  border-radius: 8px;
   padding: 8px 14px;
   z-index: 15;
   cursor: pointer;
@@ -454,7 +515,7 @@ html, body {
 }
 
 .score-panel:hover {
-  background: var(--surface-pill-hover);
+  border-color: var(--color-gold);
 }
 
 .score-team {
@@ -506,16 +567,12 @@ html, body {
   bottom: 310px;
   left: 50%;
   transform: translateX(-50%);
-  background: var(--surface-pill);
-  color: var(--color-text);
   padding: 6px 18px;
-  border-radius: 16px;
   font-size: var(--fs-sm);
   opacity: 0;
   transition: opacity 0.3s;
   pointer-events: none;
   z-index: 15;
-  white-space: nowrap;
 }
 
 .info-bar.visible {
@@ -538,23 +595,9 @@ html, body {
 }
 
 .hamburger-btn {
-  position: fixed;
-  top: 12px;
   left: 12px;
-  width: 40px;
-  height: 40px;
-  background: var(--surface-pill);
-  border: 1px solid var(--border-control);
-  border-radius: 8px;
-  cursor: pointer;
-  display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
   gap: 5px;
-  padding: 8px;
-  z-index: 1002;
-  transition: all 0.3s;
 }
 
 .hamburger-btn span {
@@ -564,10 +607,6 @@ html, body {
   background: var(--color-text-dim);
   border-radius: 1px;
   transition: all 0.3s;
-}
-
-.hamburger-btn:hover {
-  background: var(--surface-pill-hover);
 }
 
 .hamburger-btn:hover span {
@@ -585,28 +624,8 @@ html, body {
 }
 
 .back-btn {
-  position: fixed;
-  top: 12px;
-  left: 60px;
-  width: 40px;
-  height: 40px;
-  background: var(--surface-pill);
-  border: 1px solid var(--border-control);
-  border-radius: 8px;
-  color: var(--color-text-dim);
+  left: 64px;
   font-size: var(--fs-xl);
-  cursor: pointer;
-  z-index: 1002;
-  transition: all 0.3s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-}
-
-.back-btn:hover {
-  background: var(--surface-pill-hover);
-  color: var(--color-text);
 }
 
 .menu-drawer {
@@ -698,7 +717,7 @@ html, body {
   font-size: var(--fs-3xl);
   font-family: var(--font-display);
   color: var(--color-gold);
-  text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
+  text-shadow: var(--shadow-text);
   margin-bottom: 1.2em;
   text-align: center;
 }
@@ -751,29 +770,9 @@ html, body {
 
 /* Škola Mode */
 .hint-btn {
-  position: fixed;
-  top: 12px;
-  left: 108px;
-  width: 40px;
-  height: 40px;
-  background: var(--surface-pill);
-  color: var(--color-text-dim);
-  border: 1px solid var(--border-control);
-  border-radius: 8px;
+  left: 116px;
   font-size: var(--fs-lg);
   font-weight: bold;
-  cursor: pointer;
-  z-index: 1002;
-  font-family: inherit;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s;
-}
-
-.hint-btn:hover {
-  background: var(--surface-pill-hover);
-  color: var(--color-text);
 }
 
 .hint-btn.skola-active {
@@ -787,9 +786,6 @@ html, body {
   top: 60px;
   left: 165px;
   width: clamp(220px, calc(50vw - 340px), 320px);
-  background: var(--surface-panel);
-  border: 1px solid var(--color-gold);
-  border-radius: 10px;
   padding: 10px 14px 12px;
   z-index: 20;
   display: none;
@@ -892,17 +888,13 @@ html, body {
   font-weight: bold;
 }
 
-.hint-q-good .hint-quality { color: var(--color-good); }
-.hint-q-ok .hint-quality { color: var(--color-ok); }
-.hint-q-bad .hint-quality { color: var(--color-bad); }
+.hint-other-card .hint-quality { color: var(--quality); }
 
 .move-rating {
   position: absolute;
   bottom: 155px;
   left: 10px;
   max-width: 260px;
-  background: var(--surface-panel);
-  border-radius: 8px;
   padding: 10px 14px;
   z-index: 20;
   display: none;
@@ -925,10 +917,7 @@ html, body {
   margin-bottom: 4px;
 }
 
-.rating-best { color: var(--color-best); }
-.rating-good { color: var(--color-good); }
-.rating-ok { color: var(--color-ok); }
-.rating-bad { color: var(--color-bad); }
+.rating-label.quality-best, .rating-label.quality-good, .rating-label.quality-ok, .rating-label.quality-bad { color: var(--quality); }
 
 .rating-better {
   color: var(--color-text);
@@ -942,11 +931,11 @@ html, body {
 }
 
 /* Card quality indicators */
-.card-q-best {
-  box-shadow: 0 0 0 3px var(--color-gold-bright), 0 0 14px 4px rgba(243,215,122,0.75) !important;
+.card.quality-best {
+  box-shadow: var(--glow-highlight) !important;
 }
 
-.card-q-best::after {
+.card.quality-best::after {
   content: '★';
   position: absolute;
   top: -12px;
@@ -963,16 +952,10 @@ html, body {
   box-shadow: 0 1px 4px rgba(0,0,0,0.5);
 }
 
-.card-q-good {
-  box-shadow: 0 0 8px 2px rgba(139,195,74,0.5) !important;
-}
-
-.card-q-ok {
-  box-shadow: 0 0 8px 2px rgba(255,193,7,0.5) !important;
-}
-
-.card-q-bad {
-  box-shadow: 0 0 8px 2px rgba(244,67,54,0.5) !important;
+.card.quality-good,
+.card.quality-ok,
+.card.quality-bad {
+  box-shadow: 0 0 8px 2px color-mix(in srgb, var(--quality) 50%, transparent) !important;
 }
 
 /* Overlays */
@@ -1020,8 +1003,8 @@ html, body {
 .hand-end-overlay .overlay-content {
   background: var(--surface-dialog);
   border: 1px solid var(--border-gold-strong);
-  border-radius: 12px;
-  box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-dialog);
   max-width: calc(100vw - 24px);
 }
 
@@ -1097,7 +1080,6 @@ html, body {
 
   .signal-btn { padding: 5px 10px; font-size: var(--fs-xs); }
 
-  .hint-btn { left: 108px; }
   .hint-panel {
     top: auto;
     left: 8px;
@@ -1121,7 +1103,7 @@ html, body {
 @media (max-width: 480px) {
   .lobby-title { font-size: var(--fs-2xl); }
 
-  .player-north { top: 15px; }
+  .player-north { top: 58px; }
   .player-east { right: 10px; }
   .player-west { left: 10px; }
 
@@ -1147,11 +1129,12 @@ html, body {
   .info-bar { bottom: 200px; font-size: var(--fs-xs); padding: 5px 14px; }
   .move-rating { bottom: 200px; max-width: 200px; font-size: var(--fs-xs); }
 
-  .hint-btn { left: 94px; width: 36px; height: 36px; top: 8px; font-size: var(--fs-md); }
+  .icon-btn { top: 8px; }
+  .hamburger-btn { left: 8px; }
+  .back-btn { left: 58px; }
+  .hint-btn { left: 108px; }
   .hint-panel { bottom: 200px; padding: 6px 12px 8px; font-size: var(--fs-sm); }
 
-  .hamburger-btn { width: 36px; height: 36px; top: 8px; left: 8px; }
-  .back-btn { left: 50px; top: 8px; width: 36px; height: 36px; font-size: var(--fs-lg); padding: 0; }
 
   .signal-btn { padding: 4px 8px; font-size: var(--fs-xs); }
 
