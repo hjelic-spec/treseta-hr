@@ -173,6 +173,7 @@ function showAbout() {
       <p class="about-text">Ova verzija donosi dubrovačka pravila igre u digitalni format, uključujući škola mod za učenje.</p>
       <div class="about-info">
         <p>Verzija: 1.0</p>
+        <p>Grb Dubrovačke Republike na poleđini karata: <a href="https://commons.wikimedia.org/wiki/File:Dubrovnik_grb_varijanta.png" target="_blank" rel="noopener">Berto456</a>, licenca <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.hr" target="_blank" rel="noopener">CC BY-SA 4.0</a>, bez izmjena.</p>
       </div>
     </div>
   `;

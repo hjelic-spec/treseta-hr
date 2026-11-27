@@ -1,6 +1,8 @@
 import { cardDisplayName } from '../core/card.js';
 
 const CARD_BASE_PATH = 'assets/cards';
+// "Dubrovnik grb varijanta" by Berto456, CC BY-SA 4.0 (Wikimedia Commons); credited on the "O igri" page.
+const COAT_OF_ARMS = 'assets/grb-dubrovnik.png';
 
 export function renderCardSVG(card, width = 140, height = 252) {
   const src = `${CARD_BASE_PATH}/${card.suit}_${card.rank}.png`;
@@ -9,16 +11,26 @@ export function renderCardSVG(card, width = 140, height = 252) {
 
 export function renderCardBack(width = 140, height = 252) {
   return `<svg viewBox="0 0 70 126" width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-    <rect x="1" y="1" width="68" height="124" rx="4" fill="#1a4a8a" stroke="#0e3366" stroke-width="1.2"/>
-    <rect x="4" y="4" width="62" height="118" rx="3" fill="none" stroke="#c9a84c" stroke-width="0.6" opacity="0.5"/>
-    <rect x="6" y="6" width="58" height="114" rx="2" fill="#152d5a"/>
-    <pattern id="p-back" width="12" height="12" patternUnits="userSpaceOnUse">
-      <path d="M0,6 L6,0 L12,6 L6,12 Z" fill="none" stroke="#c9a84c" stroke-width="0.4" opacity="0.3"/>
-    </pattern>
-    <rect x="6" y="6" width="58" height="114" rx="2" fill="url(#p-back)"/>
-    <rect x="16" y="35" width="38" height="56" rx="2" fill="none" stroke="#c9a84c" stroke-width="0.6" opacity="0.4"/>
-    <text x="35" y="58" text-anchor="middle" font-size="12" fill="#c9a84c" opacity="0.6" font-family="Georgia, serif" font-weight="bold">M</text>
-    <text x="35" y="74" text-anchor="middle" font-size="6" fill="#c9a84c" opacity="0.5" font-family="Georgia, serif" letter-spacing="1.5">TRIESTE</text>
+    <defs>
+      <pattern id="dbk-back-pattern" width="8" height="8" patternUnits="userSpaceOnUse">
+        <path d="M0,4 L4,0 L8,4 L4,8 Z" fill="none" stroke="#ffffff" stroke-width="0.35" opacity="0.12"/>
+      </pattern>
+      <radialGradient id="dbk-back-glow" cx="50%" cy="50%" r="60%">
+        <stop offset="0%" stop-color="#c3c7cc"/>
+        <stop offset="100%" stop-color="#8f959c"/>
+      </radialGradient>
+      <radialGradient id="dbk-back-halo" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.35"/>
+        <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect x="1" y="1" width="68" height="124" rx="4" fill="#9ca1a7" stroke="#6c7278" stroke-width="1.2"/>
+    <rect x="4.5" y="4.5" width="61" height="117" rx="3" fill="url(#dbk-back-glow)"/>
+    <rect x="4.5" y="4.5" width="61" height="117" rx="3" fill="url(#dbk-back-pattern)"/>
+    <rect x="4.5" y="4.5" width="61" height="117" rx="3" fill="none" stroke="#eef0f2" stroke-width="0.5" opacity="0.7"/>
+    <rect x="8" y="8" width="54" height="110" rx="2" fill="none" stroke="#6c7278" stroke-width="0.35" opacity="0.6"/>
+    <ellipse cx="35" cy="63" rx="24" ry="36" fill="url(#dbk-back-halo)"/>
+    <image href="${COAT_OF_ARMS}" x="16.8" y="33" width="36.4" height="60" preserveAspectRatio="xMidYMid meet"/>
   </svg>`;
 }
 
