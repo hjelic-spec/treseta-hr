@@ -10,7 +10,7 @@ function filterDiscards(legal, ledSuit, trick, seat) {
   return safe.length > 0 ? safe : legal;
 }
 
-export function perfectChooseCard(seat, allHands, gameState) {
+export function perfectChooseCard(seat, allHands, gameState, coop = null) {
   const config = gameState.config;
   const allLegal = getLegalPlays(allHands[seat], gameState.ledSuit);
   if (allLegal.length === 1) return allLegal[0];
@@ -20,33 +20,41 @@ export function perfectChooseCard(seat, allHands, gameState) {
   }
   const legalPlays = filterDiscards(allLegal, gameState.ledSuit, gameState.currentTrick, seat);
   if (legalPlays.length === 1) return legalPlays[0];
-  return chooseTeam(seat, allHands, gameState, legalPlays);
+  return chooseTeam(seat, allHands, gameState, legalPlays, coop);
 }
 
-function chooseTeam(seat, allHands, gameState, legalPlays) {
+// The human partner does not play like a full-information minimax player, so the
+// bot gives up at most COOP_TOLERANCE ponat of theoretical value to play along with them.
+const COOP_TOLERANCE = 1;
+
+function chooseTeam(seat, allHands, gameState, legalPlays, coop) {
   const config = gameState.config;
   const isMax = teamOf(seat) === 0;
+  const sign = isMax ? 1 : -1;
   const hands = cloneHands(allHands, config);
   const acc = buildAcc(gameState);
   const trick = gameState.currentTrick.map(e => ({ seat: e.seat, card: e.card }));
   const counter = { n: 0 };
+  const tol = coop ? COOP_TOLERANCE : 0;
 
-  const isLeading = gameState.currentTrick.length === 0;
+  const isLeading = trick.length === 0;
   const ordered = isLeading
     ? sortLeadMoves(legalPlays, allHands, seat, isMax)
     : sortFollowMoves(legalPlays, gameState.currentTrick, gameState.ledSuit, isMax);
-  let bestCard = ordered[0];
-  let bestVal = isMax ? -100 : 100;
-  let alpha = -100, beta = 100;
 
-  const partnerWins = !isLeading && trick.length > 0
-    && teamOf(winnerEntry(trick).seat) === teamOf(seat);
-  const tiePreferHigh = partnerWins;
+  const partnerWins = !isLeading && teamOf(winnerEntry(trick).seat) === teamOf(seat);
+  const results = [];
+  let best = -100;
 
   for (const card of ordered) {
     const idx = rmCard(hands[seat], card);
     trick.push({ seat, card });
     const led = trick.length === 1 ? card.suit : gameState.ledSuit;
+
+    // Window kept just below best - tol so every candidate inside the tolerance gets an exact value.
+    const floor = best - tol - 1;
+    const alpha = isMax ? floor : -100;
+    const beta = isMax ? 100 : -floor;
 
     let val;
     if (trick.length === config.playerCount) {
@@ -58,25 +66,37 @@ function chooseTeam(seat, allHands, gameState, legalPlays) {
     trick.pop();
     hands[seat].splice(idx, 0, card);
 
-    const tieBetter = tiePreferHigh
-      ? cVal(card) > cVal(bestCard)
-      : cVal(card) < cVal(bestCard);
-
-    if (isMax) {
-      if (val > bestVal || (val === bestVal && tieBetter)) {
-        bestVal = val; bestCard = card;
-      }
-      if (val > alpha) alpha = val;
-    } else {
-      if (val < bestVal || (val === bestVal && tieBetter)) {
-        bestVal = val; bestCard = card;
-      }
-      if (val < beta) beta = val;
-    }
+    const score = val * sign;
+    results.push({ card, score });
+    if (score > best) best = score;
     if (counter.n > MAX_NODES) break;
   }
 
-  return bestCard;
+  const candidates = results.filter(r => r.score >= best - tol);
+  const rank = coop ? (c => coopRank(c, trick, gameState.ledSuit, isLeading, partnerWins, allHands, coop)) : () => 0;
+
+  candidates.sort((a, b) => {
+    const r = rank(a.card) - rank(b.card);
+    if (r !== 0) return r;
+    if (a.score !== b.score) return b.score - a.score;
+    return partnerWins ? cVal(b.card) - cVal(a.card) : cVal(a.card) - cVal(b.card);
+  });
+
+  return candidates[0].card;
+}
+
+function coopRank(card, trick, ledSuit, isLeading, partnerWins, allHands, coop) {
+  if (!isLeading) {
+    if (!partnerWins) return 0;
+    const beatsPartner = card.suit === ledSuit && RANK_POWER[card.rank] > RANK_POWER[winnerEntry(trick).card.rank];
+    return beatsPartner ? 1 : 0;
+  }
+  const partnerHas = allHands[coop.partner].some(c => c.suit === card.suit);
+  const signal = coop.signals[card.suit];
+  if (signal === 'striso' || !partnerHas) return 3;
+  if (signal === 'tucem') return 0;
+  if (coop.leads.includes(card.suit)) return 1;
+  return 2;
 }
 
 function ab(hands, trick, ledSuit, seat, trickNum, config, acc, alpha, beta, counter) {

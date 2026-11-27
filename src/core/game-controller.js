@@ -245,13 +245,24 @@ export class GameController {
       this.seats.forEach(seat => {
         const isLast = seat === lastTrickWinner;
         s.handScores[seat] = countHandScore(s.tricksWon[seat], isLast, uManje);
-        s.scores[seat] += s.handScores[seat];
       });
+
+      const totalTricks = this.seats.reduce((n, seat) => n + s.trickCounts[seat], 0);
+      const kapotSeat = this.seats.find(seat => s.trickCounts[seat] === totalTricks);
+      if (kapotSeat) {
+        const maxPoints = s.handScores[kapotSeat];
+        this.seats.forEach(seat => {
+          s.handScores[seat] = seat === kapotSeat ? 0 : maxPoints;
+        });
+      }
+
+      this.seats.forEach(seat => { s.scores[seat] += s.handScores[seat]; });
 
       this.bus.emit('hand-ended', {
         handScores: { ...s.handScores },
         totalScores: { ...s.scores },
         kapotTeam: -1,
+        kapotSeat: kapotSeat || null,
         trickCounts: { ...s.trickCounts },
         lastTrickWinner
       });

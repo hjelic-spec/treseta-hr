@@ -334,7 +334,7 @@ function wireEvents() {
 
   game.on('card-played', (data) => {
     Object.values(aiPlayers).forEach(ai => {
-      ai.recordCard(data.seat, data.card, game.state.ledSuit || data.card.suit);
+      ai.recordCard(data.seat, data.card, game.state.ledSuit || data.card.suit, data.trickSize === 1);
     });
 
     if (data.seat === 'south' && skolaEnabled && prePlayHand) {
@@ -378,7 +378,7 @@ function wireEvents() {
   game.on('hand-ended', (data) => {
     handHistory.push({ handScores: data.handScores, totalScores: data.totalScores });
     updateScores(data.totalScores, game.state.config);
-    showHandEndOverlay(data.handScores, data.totalScores, data.kapotTeam, data.lastTrickWinner, game.state.config);
+    showHandEndOverlay(data.handScores, data.totalScores, data.kapotTeam, data.lastTrickWinner, game.state.config, data.kapotSeat);
   });
 
   game.on('game-ended', (data) => {

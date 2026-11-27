@@ -1,6 +1,6 @@
 import { MESSAGES, getSeatName } from './locale.js';
 
-export function showHandEndOverlay(handScores, totalScores, kapotTeam, lastTrickWinner, config = null) {
+export function showHandEndOverlay(handScores, totalScores, kapotTeam, lastTrickWinner, config = null, kapotSeat = null) {
   const overlay = document.createElement('div');
   overlay.className = 'overlay hand-end-overlay';
 
@@ -18,7 +18,11 @@ export function showHandEndOverlay(handScores, totalScores, kapotTeam, lastTrick
     `;
   } else {
     const entries = Object.entries(handScores).sort((a, b) => a[1] - b[1]);
+    const kapotSeatText = kapotSeat
+      ? `<div class="kapot-banner">${MESSAGES.kapot}</div><p>${getSeatName(kapotSeat, config)} je odnio sve ruke — 0 ponata, ostali dobivaju kaput.</p>`
+      : '';
     scoreHtml = `
+      ${kapotSeatText}
       <h2>Rezultat ruke</h2>
       <div class="individual-scores">
         ${entries.map(([seat, pts]) => {

@@ -3,35 +3,48 @@ import { perfectChooseCard } from './perfect-strategy.js';
 import { shouldSignal } from './signal-logic.js';
 import { partnerSeat } from '../core/constants.js';
 
+const HUMAN_SEAT = 'south';
+
 export class AIPlayer {
   constructor(seat, playerCount = 4) {
     this.seat = seat;
     this.playerCount = playerCount;
     this.memory = new CardMemory(playerCount);
-    this.lastPartnerSignal = null;
+    this.resetHand();
   }
 
   resetHand() {
     this.memory.reset();
     this.lastPartnerSignal = null;
+    this.partnerSignals = {};
+    this.partnerLeads = [];
   }
 
-  recordCard(seat, card, ledSuit) {
+  isPartner(seat) {
+    return this.playerCount === 4 && seat === partnerSeat(this.seat);
+  }
+
+  recordCard(seat, card, ledSuit, isLead = false) {
     this.memory.recordPlay(seat, card, ledSuit);
-    if (this.lastPartnerSignal && !this.lastPartnerSignal.suit
-        && seat === this.lastPartnerSignal.seat) {
-      this.lastPartnerSignal = { ...this.lastPartnerSignal, suit: card.suit };
+    if (!this.isPartner(seat)) return;
+    if (isLead) this.partnerLeads.push(card.suit);
+    if (this.lastPartnerSignal && !this.lastPartnerSignal.suit) {
+      this.partnerSignals[card.suit] = this.lastPartnerSignal.type;
+      this.lastPartnerSignal = null;
     }
   }
 
   recordSignal(signal) {
-    if (this.playerCount === 4 && signal.seat === partnerSeat(this.seat)) {
-      this.lastPartnerSignal = signal;
+    if (this.isPartner(signal.seat)) {
+      this.lastPartnerSignal = { ...signal, suit: null };
     }
   }
 
   decidePlay(hand, gameState) {
-    return perfectChooseCard(this.seat, gameState.hands, gameState);
+    const coop = this.isPartner(HUMAN_SEAT)
+      ? { partner: HUMAN_SEAT, signals: this.partnerSignals, leads: this.partnerLeads }
+      : null;
+    return perfectChooseCard(this.seat, gameState.hands, gameState, coop);
   }
 
   decideSignal(hand, cardToPlay) {
