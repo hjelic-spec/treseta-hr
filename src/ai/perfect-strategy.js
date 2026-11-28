@@ -253,6 +253,19 @@ function chooseUManje(seat, allHands, gameState, legalPlays) {
   const config = gameState.config;
   const { currentTrick, ledSuit } = gameState;
 
+  // A card that cannot win this trick is a free chance to hand ponte to whoever takes it.
+  if (currentTrick.length > 0) {
+    const winPower = RANK_POWER[winnerEntry(currentTrick).card.rank];
+    const safe = legalPlays.filter(c => c.suit !== ledSuit || RANK_POWER[c.rank] < winPower);
+    if (safe.length > 0) {
+      return safe.reduce((a, b) => {
+        const d = umVal(b) - umVal(a);
+        if (d !== 0) return d > 0 ? b : a;
+        return RANK_POWER[b.rank] > RANK_POWER[a.rank] ? b : a;
+      });
+    }
+  }
+
   let bestCard = legalPlays[0];
   let bestScore = Infinity;
 
@@ -279,7 +292,7 @@ function chooseUManje(seat, allHands, gameState, legalPlays) {
       score = pts.ponti * 3 + pts.terzi;
     }
 
-    if (score < bestScore || (score === bestScore && cVal(card) < cVal(bestCard))) {
+    if (score < bestScore || (score === bestScore && umVal(card) < umVal(bestCard))) {
       bestScore = score;
       bestCard = card;
     }
@@ -288,18 +301,23 @@ function chooseUManje(seat, allHands, gameState, legalPlays) {
   return bestCard;
 }
 
+// Ponte in thirds, with the Ace of bate worth 11 ponte as in Dančarski horor scoring.
+function umVal(card) {
+  return card.rank === 1 && card.suit === 'bate' ? 33 : cVal(card);
+}
+
 function greedyUM(legalPlays, trick, ledSuit) {
   if (legalPlays.length === 1) return legalPlays[0];
 
   const follow = legalPlays[0].suit === ledSuit;
   if (!follow) {
-    return legalPlays.reduce((a, b) => cVal(a) > cVal(b) ? a : b);
+    return legalPlays.reduce((a, b) => umVal(a) > umVal(b) ? a : b);
   }
 
   const w = winnerEntry(trick);
   const losers = legalPlays.filter(c => RANK_POWER[c.rank] < RANK_POWER[w.card.rank]);
   if (losers.length > 0) {
-    return losers.reduce((a, b) => cVal(a) > cVal(b) ? a : b);
+    return losers.reduce((a, b) => umVal(a) > umVal(b) ? a : b);
   }
   return legalPlays.reduce((a, b) => RANK_POWER[a.rank] < RANK_POWER[b.rank] ? a : b);
 }
